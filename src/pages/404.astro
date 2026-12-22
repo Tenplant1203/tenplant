@@ -4,14 +4,15 @@ import Layout from "../layouts/Layout.astro";
 import { Image } from "astro:assets";
 ---
 
-<Layout title="404 | Tenplant" description="ページが見つかりません。">
+<Layout title="404 | Tenplant" description="ページが見つかりません。" noindex>
   <section class="flex min-h-[50vh] flex-col items-center justify-center">
-    <p class="text-8xl font-bold tracking-tight">404</p>
+    <h1 class="text-8xl font-bold tracking-tight">404</h1>
     <Image
       src={dogImage}
       alt="犬の写真"
+      width={384}
       loading="eager"
-      class="mt-8 max-w-sm rounded-xl"
+      class="mt-8 w-full max-w-sm rounded-xl"
     />
     <a
       href="/"
