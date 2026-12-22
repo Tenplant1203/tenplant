@@ -2,28 +2,51 @@
 const navItems = [
   { title: "home", path: "/" },
   { title: "blogs", path: "/blogs" },
+  { title: "dogs", path: "/dogs" },
 ];
+
+const pathname = Astro.url.pathname;
+
+const isCurrentPage = (path: string) =>
+  path === "/"
+    ? pathname === "/"
+    : pathname === path || pathname === `${path}/`;
+
+const isActiveSection = (path: string) =>
+  path === "/"
+    ? pathname === "/"
+    : pathname === path || pathname.startsWith(`${path}/`);
 ---
 
 <header class="flex items-center justify-between border-b border-zinc-200 pb-4 dark:border-zinc-800">
   <a
     href="/"
-    class="rounded-lg px-3 py-2 text-2xl font-bold hover:bg-zinc-100 dark:hover:bg-zinc-900"
+    class="rounded-lg px-3 py-2 text-2xl font-bold transition-colors hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none dark:hover:bg-zinc-900"
   >
     Tenplant
   </a>
   <nav aria-label="メインナビゲーション">
     <ul class="flex gap-1">
-      {navItems.map(({ title, path }) => (
-        <li>
-          <a
-            href={path}
-            class="block rounded-lg px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-          >
-            {title}
-          </a>
-        </li>
-      ))}
+      {navItems.map(({ title, path }) => {
+        const active = isActiveSection(path);
+        const current = isCurrentPage(path);
+        return (
+          <li>
+            <a
+              href={path}
+              aria-current={current ? "page" : undefined}
+              class:list={[
+                "block rounded-lg px-3 py-2 transition-colors hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none dark:hover:bg-zinc-900",
+                active
+                  ? "font-medium text-zinc-950 dark:text-zinc-50"
+                  : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100",
+              ]}
+            >
+              {title}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
 </header>

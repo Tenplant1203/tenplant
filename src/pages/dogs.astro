@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+
+import dogImage0934 from "../assets/IMG_0934.webp";
+import dogImage2395 from "../assets/IMG_2395.webp";
+import dogImage4097 from "../assets/IMG_4097.webp";
+import dogImage7450 from "../assets/IMG_7450.webp";
+import dogImage8351 from "../assets/IMG_8351.webp";
+import dogImage8671 from "../assets/IMG_8671.webp";
+import Layout from "../layouts/Layout.astro";
+
+const dogImages = [
+  { src: dogImage0934, alt: "犬の写真" },
+  { src: dogImage2395, alt: "犬の写真" },
+  { src: dogImage4097, alt: "犬の写真" },
+  { src: dogImage7450, alt: "犬の写真" },
+  { src: dogImage8351, alt: "犬の写真" },
+  { src: dogImage8671, alt: "犬の写真" },
+];
+---
+
+<Layout
+  title="Dogs | Tenplant"
+  description="Tenplantの犬の写真ギャラリーです。"
+>
+  <h1 class="text-3xl font-bold">Dogs</h1>
+
+  <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+    {dogImages.map(({ src, alt }, index) => (
+      <button
+        type="button"
+        data-dog-image
+        data-full-src={src.src}
+        data-alt={alt}
+        class="cursor-pointer rounded-xl bg-zinc-100 text-left transition-transform duration-300 ease-out hover:z-10 hover:scale-105 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none active:scale-95 motion-reduce:transition-none dark:bg-zinc-900"
+      >
+        <Image
+          src={src}
+          alt={alt}
+          width={384}
+          sizes="(min-width: 1024px) 352px, (min-width: 640px) 33vw, 50vw"
+          loading="eager"
+          class="aspect-square translate-y-3 scale-95 rounded-xl object-cover opacity-0 transition-all duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:transition-none"
+          style={`transition-delay: ${index * 80}ms`}
+        />
+      </button>
+    ))}
+  </div>
+
+  <dialog
+    id="dog-lightbox"
+    class="m-auto max-h-[90vh] max-w-[90vw] rounded-2xl bg-transparent p-0 backdrop:bg-black/70"
+  >
+    <div class="relative flex max-h-[90vh] max-w-[90vw] items-center justify-center">
+      <button
+        type="button"
+        id="dog-lightbox-prev"
+        aria-label="前の画像"
+        class="absolute top-1/2 left-3 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-black/70 p-2 text-white transition-colors hover:bg-black/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="size-5 fill-none stroke-current stroke-2"
+        >
+          <path
+            d="m15 18-6-6 6-6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="dog-lightbox-next"
+        aria-label="次の画像"
+        class="absolute top-1/2 right-3 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-black/70 p-2 text-white transition-colors hover:bg-black/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="size-5 fill-none stroke-current stroke-2"
+        >
+          <path
+            d="m9 18 6-6-6-6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+      <form method="dialog" class="absolute top-3 right-3 z-10">
+        <button
+          type="submit"
+          aria-label="画像を閉じる"
+          class="cursor-pointer rounded-full bg-black/70 px-3 py-1 text-xl text-white transition-colors hover:bg-black/90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+        >
+          ×
+        </button>
+      </form>
+      <img
+        id="dog-lightbox-image"
+        src=""
+        alt=""
+        class="max-h-[90vh] max-w-[90vw] scale-95 object-contain opacity-0 transition-all duration-500 ease-out motion-reduce:transition-none"
+      />
+    </div>
+  </dialog>
+
+  <script src="../scripts/dog-lightbox.ts"></script>
+</Layout>
