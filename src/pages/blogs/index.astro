@@ -1,10 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import { formatIsoDate, formatJaDate, getBlogPosts } from "../../lib/blog";
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-);
+const posts = await getBlogPosts();
 ---
 
 <Layout
@@ -16,17 +14,20 @@ const posts = (await getCollection("blog")).sort(
     <ul class="mt-8 flex flex-col gap-6">
       {posts.map((post) => (
         <li>
-          <a href={`/blogs/${post.id}/`} class="group block">
-            <time
-              datetime={post.data.publishedAt.toLocaleDateString("en-CA", {
-                timeZone: "Asia/Tokyo",
-              })}
-              class="text-sm text-zinc-500 dark:text-zinc-400"
-            >
-              {post.data.publishedAt.toLocaleDateString("ja-JP", {
-                timeZone: "Asia/Tokyo",
-              })}
-            </time>
+          <a
+            href={`/blogs/${post.id}/`}
+            class="group block rounded-lg focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none"
+          >
+            <div class="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+              <time datetime={formatIsoDate(post.data.publishedAt)}>
+                {formatJaDate(post.data.publishedAt)}
+              </time>
+              {post.data.draft && (
+                <span class="rounded border border-zinc-300 px-1.5 py-0.5 text-xs font-medium dark:border-zinc-700">
+                  Draft
+                </span>
+              )}
+            </div>
             <h2 class="mt-1 text-xl font-semibold group-hover:underline">
               {post.data.title}
             </h2>

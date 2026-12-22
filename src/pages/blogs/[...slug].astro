@@ -1,9 +1,11 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
+import TableOfContents from "../../components/TableOfContents.astro";
 import Layout from "../../layouts/Layout.astro";
+import { formatIsoDate, formatJaDate, getBlogPosts } from "../../lib/blog";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
+  const posts = await getBlogPosts();
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -12,27 +14,78 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter(
+  (heading) => heading.depth >= 2 && heading.depth <= 3,
+);
+const hasToc = tocHeadings.length > 0;
 ---
 
 <Layout
   title={`${post.data.title} | Tenplant`}
   description={post.data.description}
+  type="article"
+  ogImage={`/og/blogs/${post.id}.png`}
+  publishedAt={post.data.publishedAt}
+  updatedAt={post.data.updatedAt}
 >
   <article>
-    <time
-      datetime={post.data.publishedAt.toLocaleDateString("en-CA", {
-        timeZone: "Asia/Tokyo",
-      })}
-      class="text-sm text-zinc-500 dark:text-zinc-400"
-    >
-      {post.data.publishedAt.toLocaleDateString("ja-JP", {
-        timeZone: "Asia/Tokyo",
-      })}
-    </time>
-    <h1 class="mt-2 text-3xl font-bold">{post.data.title}</h1>
-    <div class="prose prose-zinc dark:prose-invert mt-8 max-w-none">
-      <Content />
-    </div>
+    <header class="max-w-3xl">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <time datetime={formatIsoDate(post.data.publishedAt)}>
+          {formatJaDate(post.data.publishedAt)}
+        </time>
+        {post.data.updatedAt && (
+          <span>
+            (更新:{" "}
+            <time datetime={formatIsoDate(post.data.updatedAt)}>
+              {formatJaDate(post.data.updatedAt)}
+            </time>
+            )
+          </span>
+        )}
+      </div>
+      <h1 class="mt-2 text-3xl font-bold">{post.data.title}</h1>
+    </header>
+
+    {hasToc ? (
+      <div class="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-12">
+        <div class="mb-8 lg:hidden">
+          <TableOfContents headings={tocHeadings} variant="mobile" />
+        </div>
+        <div class="prose prose-zinc dark:prose-invert prose-headings:scroll-mt-8 max-w-3xl min-w-0">
+          <Content />
+        </div>
+        <aside class="hidden lg:sticky lg:top-8 lg:block">
+          <TableOfContents headings={tocHeadings} variant="sidebar" />
+        </aside>
+      </div>
+    ) : (
+      <div class="prose prose-zinc dark:prose-invert prose-headings:scroll-mt-8 mt-8 max-w-3xl">
+        <Content />
+      </div>
+    )}
+
+    <footer class="mt-12 max-w-3xl border-t border-zinc-200 pt-6 dark:border-zinc-800">
+      <a
+        href="/blogs"
+        class="group inline-flex items-center gap-1.5 rounded-lg py-1 text-sm text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="size-4 fill-none stroke-current stroke-2 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+        >
+          <path
+            d="M19 12H5m0 0 6 6m-6-6 6-6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <span>記事一覧に戻る</span>
+      </a>
+    </footer>
   </article>
+
+  <script src="../../scripts/code-copy.ts"></script>
 </Layout>
