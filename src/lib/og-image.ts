@@ -90,7 +90,7 @@ export async function renderOgImage({
   eyebrow,
 }: OgImageOptions): Promise<Uint8Array> {
   const avatarDataUri = await getAvatarDataUri();
-  const titleFontSize = title.length > 34 ? 48 : title.length > 22 ? 56 : 64;
+  const titleFontSize = title.length > 26 ? 46 : title.length > 14 ? 54 : 64;
 
   const svg = await satori(
     {
@@ -102,7 +102,7 @@ export async function renderOgImage({
           justifyContent: "center",
           width: "1200px",
           height: "630px",
-          backgroundColor: "#fafafa",
+          backgroundColor: "#1C2330",
           fontFamily: '"Noto Sans JP", "Noto Sans Latin"',
         },
         children: {
@@ -114,8 +114,8 @@ export async function renderOgImage({
               justifyContent: "space-between",
               width: "1128px",
               height: "558px",
-              backgroundColor: "#ffffff",
-              border: "1px solid #e4e4e7",
+              backgroundColor: "#232A38",
+              border: "1px solid #455569",
               borderRadius: "24px",
               padding: "52px 60px",
               boxSizing: "border-box",
@@ -138,7 +138,7 @@ export async function renderOgImage({
                               display: "flex",
                               fontSize: "24px",
                               fontWeight: 400,
-                              color: "#71717a",
+                              color: "#94B2C8",
                             },
                             children: eyebrow,
                           },
@@ -152,7 +152,7 @@ export async function renderOgImage({
                           fontSize: `${titleFontSize}px`,
                           fontWeight: 700,
                           lineHeight: 1.35,
-                          color: "#09090b",
+                          color: "#E4E1D9",
                         },
                         children: title,
                       },
@@ -166,7 +166,7 @@ export async function renderOgImage({
                               fontSize: "28px",
                               fontWeight: 400,
                               lineHeight: 1.5,
-                              color: "#52525b",
+                              color: "#A9B2BF",
                             },
                             children: description,
                           },
@@ -182,7 +182,7 @@ export async function renderOgImage({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    borderTop: "1px solid #e4e4e7",
+                    borderTop: "1px solid #455569",
                     paddingTop: "28px",
                   },
                   children: [
@@ -221,7 +221,7 @@ export async function renderOgImage({
                                       display: "flex",
                                       fontSize: "28px",
                                       fontWeight: 700,
-                                      color: "#09090b",
+                                      color: "#E4E1D9",
                                     },
                                     children: "Tenplant",
                                   },
@@ -233,9 +233,9 @@ export async function renderOgImage({
                                       display: "flex",
                                       fontSize: "20px",
                                       fontWeight: 400,
-                                      color: "#71717a",
+                                      color: "#A9B2BF",
                                     },
-                                    children: "Web Front",
+                                    children: "CS/Frontend/Rust",
                                   },
                                 },
                               ],
