@@ -1,44 +1,46 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { formatIsoDate, formatJaDate, getBlogPosts } from "../../lib/blog";
+import {
+  formatIsoDate,
+  formatJaDate,
+  getBlogPosts,
+  getReadingTimeMinutes,
+} from "../../lib/blog";
 
 const posts = await getBlogPosts();
 ---
 
-<Layout
-  title="Blogs | Tenplant"
-  description="TenplantのWeb Engineeringに関するブログ記事一覧です。"
->
-  <h1 class="text-3xl font-bold">Blogs</h1>
+<Layout title="Blogs | Tenplant" description="Tenplantのブログ記事一覧です。">
+  <h1 class="text-heading text-3xl font-bold">Blogs</h1>
   {posts.length > 0 ? (
     <ul class="mt-8 flex flex-col gap-6">
       {posts.map((post) => (
         <li>
           <a
             href={`/blogs/${post.id}/`}
-            class="group block rounded-lg focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none"
+            class="group focus-visible:ring-primary block rounded-lg focus-visible:ring-2 focus-visible:outline-none"
           >
-            <div class="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <div class="text-text-muted flex items-center gap-2 text-sm tabular-nums">
               <time datetime={formatIsoDate(post.data.publishedAt)}>
                 {formatJaDate(post.data.publishedAt)}
               </time>
+              <span aria-hidden="true">·</span>
+              <span>約{getReadingTimeMinutes(post.body)}分</span>
               {post.data.draft && (
-                <span class="rounded border border-zinc-300 px-1.5 py-0.5 text-xs font-medium dark:border-zinc-700">
+                <span class="border-warning/60 text-warning rounded border px-1.5 py-0.5 text-xs font-medium">
                   Draft
                 </span>
               )}
             </div>
-            <h2 class="mt-1 text-xl font-semibold group-hover:underline">
+            <h2 class="text-heading group-hover:text-link mt-1 text-xl font-semibold transition-colors group-hover:underline">
               {post.data.title}
             </h2>
-            <p class="mt-1 text-zinc-600 dark:text-zinc-400">
-              {post.data.description}
-            </p>
+            <p class="text-text-muted mt-1">{post.data.description}</p>
           </a>
         </li>
       ))}
     </ul>
   ) : (
-    <p class="mt-8 text-zinc-600 dark:text-zinc-400">There is no posts</p>
+    <p class="text-text-muted mt-8">There is no posts</p>
   )}
 </Layout>

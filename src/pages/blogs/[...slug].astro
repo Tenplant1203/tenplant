@@ -2,21 +2,31 @@
 import { render } from "astro:content";
 import TableOfContents from "../../components/TableOfContents.astro";
 import Layout from "../../layouts/Layout.astro";
-import { formatIsoDate, formatJaDate, getBlogPosts } from "../../lib/blog";
+import {
+  formatIsoDate,
+  formatJaDate,
+  getBlogPosts,
+  getReadingTimeMinutes,
+} from "../../lib/blog";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();
 
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
+const readingTimeMinutes = getReadingTimeMinutes(post.body);
 const tocHeadings = headings.filter(
-  (heading) => heading.depth >= 2 && heading.depth <= 3,
+  (heading) => heading.depth >= 2 && heading.depth <= 4,
 );
 const hasToc = tocHeadings.length > 0;
 ---
@@ -29,9 +39,13 @@ const hasToc = tocHeadings.length > 0;
   publishedAt={post.data.publishedAt}
   updatedAt={post.data.updatedAt}
 >
-  <article>
+  <div aria-hidden="true" class="reading-progress"></div>
+
+  <article
+    class:list={["mx-auto max-w-3xl", hasToc && "lg:mx-0 lg:max-w-none"]}
+  >
     <header class="max-w-3xl">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <div class="text-text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tabular-nums">
         <time datetime={formatIsoDate(post.data.publishedAt)}>
           {formatJaDate(post.data.publishedAt)}
         </time>
@@ -44,8 +58,10 @@ const hasToc = tocHeadings.length > 0;
             )
           </span>
         )}
+        <span aria-hidden="true">·</span>
+        <span>約{readingTimeMinutes}分</span>
       </div>
-      <h1 class="mt-2 text-3xl font-bold">{post.data.title}</h1>
+      <h1 class="text-heading mt-2 text-3xl font-bold">{post.data.title}</h1>
     </header>
 
     {hasToc ? (
@@ -53,39 +69,129 @@ const hasToc = tocHeadings.length > 0;
         <div class="mb-8 lg:hidden">
           <TableOfContents headings={tocHeadings} variant="mobile" />
         </div>
-        <div class="prose prose-zinc dark:prose-invert prose-headings:scroll-mt-8 max-w-3xl min-w-0">
+        <div class="prose prose-headings:scroll-mt-[100px] max-w-none min-w-0">
           <Content />
         </div>
-        <aside class="hidden lg:sticky lg:top-8 lg:block">
+        <aside class="hidden lg:sticky lg:top-[100px] lg:block">
           <TableOfContents headings={tocHeadings} variant="sidebar" />
         </aside>
       </div>
     ) : (
-      <div class="prose prose-zinc dark:prose-invert prose-headings:scroll-mt-8 mt-8 max-w-3xl">
+      <div class="prose prose-headings:scroll-mt-[100px] mt-8 max-w-none">
         <Content />
       </div>
     )}
 
-    <footer class="mt-12 max-w-3xl border-t border-zinc-200 pt-6 dark:border-zinc-800">
-      <a
-        href="/blogs"
-        class="group inline-flex items-center gap-1.5 rounded-lg py-1 text-sm text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none dark:text-zinc-400 dark:hover:text-zinc-100"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          class="size-4 fill-none stroke-current stroke-2 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+    <footer class="border-border mt-12 max-w-3xl border-t pt-6">
+      {(prevPost || nextPost) && (
+        <nav aria-label="前後の記事" class="mb-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            {prevPost && (
+              <a
+                href={`/blogs/${prevPost.id}/`}
+                class="group border-border hover:border-primary/60 hover:bg-surface/40 focus-visible:ring-primary block rounded-lg border p-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <span class="text-text-muted block text-xs">← 前の記事</span>
+                <span class="text-heading group-hover:text-link mt-1 block text-sm font-medium transition-colors">
+                  {prevPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+          <div>
+            {nextPost && (
+              <a
+                href={`/blogs/${nextPost.id}/`}
+                class="group border-border hover:border-primary/60 hover:bg-surface/40 focus-visible:ring-primary block rounded-lg border p-3.5 text-right transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <span class="text-text-muted block text-xs">次の記事 →</span>
+                <span class="text-heading group-hover:text-link mt-1 block text-sm font-medium transition-colors">
+                  {nextPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+      <div class="flex items-center justify-between gap-4">
+        <a
+          href="/blogs/"
+          class="group text-text-muted hover:text-link-hover focus-visible:ring-primary inline-flex items-center gap-1.5 rounded-lg py-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
-          <path
-            d="M19 12H5m0 0 6 6m-6-6 6-6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          ></path>
-        </svg>
-        <span>記事一覧に戻る</span>
-      </a>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="size-4 fill-none stroke-current stroke-2 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+          >
+            <path
+              d="M19 12H5m0 0 6 6m-6-6 6-6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>記事一覧に戻る</span>
+        </a>
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            data-copy-url
+            data-url={Astro.url.href}
+            aria-label="記事のリンクをコピー"
+            class="text-text-muted hover:text-link-hover focus-visible:ring-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg py-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <svg
+              data-copy-url-icon="copy"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="size-4 fill-none stroke-current stroke-2"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <svg
+              data-copy-url-icon="check"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="hidden size-4 fill-none stroke-current stroke-2"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span data-copy-url-label>リンクをコピー</span>
+          </button>
+          <a
+            href="#top"
+            class="group text-text-muted hover:text-link-hover focus-visible:ring-primary inline-flex items-center gap-1.5 rounded-lg py-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="size-4 fill-none stroke-current stroke-2 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            >
+              <path
+                d="M12 19V5m0 0-6 6m6-6 6 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span>トップへ戻る</span>
+          </a>
+        </div>
+      </div>
     </footer>
   </article>
 
   <script src="../../scripts/code-copy.ts"></script>
+  <script src="../../scripts/copy-url.ts"></script>
 </Layout>

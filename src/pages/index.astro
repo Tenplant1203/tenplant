@@ -1,8 +1,69 @@
 ---
 import Profile from "../components/Profile.astro";
 import Layout from "../layouts/Layout.astro";
+import { formatIsoDate, formatJaDate, getBlogPosts } from "../lib/blog";
+
+const recentPosts = (await getBlogPosts()).slice(0, 5);
 ---
 
 <Layout title="Tenplant" description="Tenplant">
   <Profile />
+
+  {recentPosts.length > 0 && (
+    <section
+      aria-labelledby="recent-posts-heading"
+      class="border-border mx-auto mt-8 max-w-2xl border-t pt-8"
+    >
+      <div class="flex items-baseline justify-between gap-4">
+        <h2
+          id="recent-posts-heading"
+          class="text-heading text-lg font-semibold"
+        >
+          Recent Posts
+        </h2>
+        <a
+          href="/blogs/"
+          class="group text-text-muted hover:text-link-hover focus-visible:ring-primary inline-flex items-center gap-1 rounded text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        >
+          <span>すべて見る</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="size-4 fill-none stroke-current stroke-2 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+          >
+            <path
+              d="M5 12h14m0 0-6-6m6 6-6 6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </a>
+      </div>
+      <ul class="mt-4 flex flex-col gap-3">
+        {recentPosts.map((post) => (
+          <li>
+            <a
+              href={`/blogs/${post.id}/`}
+              class="group focus-visible:ring-primary flex flex-col gap-1 rounded-lg py-1.5 focus-visible:ring-2 focus-visible:outline-none sm:flex-row sm:items-baseline sm:gap-4"
+            >
+              <time
+                datetime={formatIsoDate(post.data.publishedAt)}
+                class="text-text-muted shrink-0 text-sm tabular-nums"
+              >
+                {formatJaDate(post.data.publishedAt)}
+              </time>
+              <span class="text-heading group-hover:text-link flex items-center gap-2 font-medium transition-colors group-hover:underline">
+                <span>{post.data.title}</span>
+                {post.data.draft && (
+                  <span class="border-warning/60 text-warning rounded border px-1.5 py-0.5 text-xs font-medium">
+                    Draft
+                  </span>
+                )}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Layout>

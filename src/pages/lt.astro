@@ -1,0 +1,64 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { formatIsoDate, formatJaDate } from "../lib/blog";
+
+interface Talk {
+  title: string;
+  url: string;
+  publishedAt: Date;
+}
+
+const talks: Talk[] = [
+  {
+    title: "mini-reverse-proxyを作ってみる話",
+    url: "https://speakerdeck.com/tenplant1203/mini-reverse-proxy-o-tsuku-te-miru-hanashi",
+    publishedAt: new Date("2026-10-17"),
+  },
+  {
+    title: "mini-router",
+    url: "https://speakerdeck.com/tenplant1203/mini-router",
+    publishedAt: new Date("2026-05-16"),
+  },
+];
+---
+
+<Layout title="LT | Tenplant" description="TenplantのLT・登壇資料一覧です。">
+  <h1 class="text-heading text-3xl font-bold">LT</h1>
+  {talks.length > 0 ? (
+    <ul class="mt-8 flex flex-col gap-6">
+      {talks.map((talk) => (
+        <li>
+          <a
+            href={talk.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group focus-visible:ring-primary block rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <time
+              datetime={formatIsoDate(talk.publishedAt)}
+              class="text-text-muted text-sm tabular-nums"
+            >
+              {formatJaDate(talk.publishedAt)}
+            </time>
+            <h2 class="text-heading group-hover:text-link mt-1 flex items-center gap-1.5 text-xl font-semibold transition-colors group-hover:underline">
+              <span>{talk.title}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="text-text-muted group-hover:text-link size-4 shrink-0 fill-none stroke-current stroke-2 transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              >
+                <path
+                  d="M7 17 17 7M9 7h8v8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </h2>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="text-text-muted mt-8">There is no talks</p>
+  )}
+</Layout>

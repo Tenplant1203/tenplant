@@ -6,7 +6,7 @@ import { Image } from "astro:assets";
 
 <Layout title="404 | Tenplant" description="ページが見つかりません。" noindex>
   <section class="flex min-h-[50vh] flex-col items-center justify-center">
-    <h1 class="text-8xl font-bold tracking-tight">404</h1>
+    <h1 class="text-heading text-8xl font-bold tracking-tight">404</h1>
     <Image
       src={dogImage}
       alt="犬の写真"
@@ -14,11 +14,19 @@ import { Image } from "astro:assets";
       loading="eager"
       class="mt-8 w-full max-w-sm rounded-xl"
     />
-    <a
-      href="/"
-      class="mt-8 rounded-lg px-3 py-2 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none"
-    >
-      home
-    </a>
+    <div class="mt-8 flex items-center gap-4">
+      <a
+        href="/"
+        class="text-link hover:text-link-hover focus-visible:ring-primary rounded-lg px-3 py-2 underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
+      >
+        home
+      </a>
+      <a
+        href="/blogs/"
+        class="text-link hover:text-link-hover focus-visible:ring-primary rounded-lg px-3 py-2 underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
+      >
+        blogs
+      </a>
+    </div>
   </section>
 </Layout>

@@ -1,3 +1,5 @@
+import { bindClipboardFeedback } from "./clipboard";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const createIcon = (paths: string[]): SVGSVGElement => {
@@ -25,6 +27,8 @@ const createCopyIcon = () =>
 
 const createCheckIcon = () => createIcon(["M20 6 9 17l-5-5"]);
 
+const IGNORED_LANGUAGES = new Set(["", "plaintext", "text", "txt"]);
+
 const codeBlocks = document.querySelectorAll<HTMLPreElement>(
   "article pre.astro-code",
 );
@@ -35,24 +39,31 @@ codeBlocks.forEach((pre) => {
     return;
   }
 
+  const rawLanguage = (pre.dataset.language ?? "").trim().toLowerCase();
+  const languageLabel = IGNORED_LANGUAGES.has(rawLanguage) ? "" : rawLanguage;
+
   const wrapper = document.createElement("div");
   wrapper.dataset.codeBlockWrapper = "";
-  wrapper.className = "group relative my-6";
-  pre.classList.add("my-0!");
-  parent.insertBefore(wrapper, pre);
-  wrapper.appendChild(pre);
+  wrapper.className =
+    "my-6 overflow-hidden rounded-lg border border-[#455569] bg-[#1C2330]";
+
+  const header = document.createElement("div");
+  header.className =
+    "flex items-center justify-between border-b border-[#455569]/60 bg-[#232A38]/80 px-3.5 py-1.5 select-none";
+
+  const langEl = document.createElement("span");
+  langEl.className = "font-mono text-xs text-[#A9B2BF]";
+  langEl.textContent = languageLabel;
 
   const button = document.createElement("button");
   button.type = "button";
   button.setAttribute("aria-label", "コードをコピー");
   button.className =
-    "absolute top-2.5 right-2.5 inline-flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white/90 px-2 py-1 text-xs font-medium text-zinc-600 opacity-100 backdrop-blur-xs transition-all hover:bg-zinc-100 hover:text-zinc-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:outline-none sm:opacity-0 sm:group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+    "inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-[#A9B2BF] transition-colors hover:bg-[#2D3B4B] hover:text-[#E4E1D9] focus-visible:ring-2 focus-visible:ring-[#94B2C8] focus-visible:outline-none";
 
   const label = document.createElement("span");
   label.textContent = "コピー";
   button.append(createCopyIcon(), label);
-
-  let resetTimer: number | undefined;
 
   const setButtonState = (copied: boolean) => {
     button.replaceChildren(
@@ -64,27 +75,19 @@ codeBlocks.forEach((pre) => {
       "aria-label",
       copied ? "コードをコピーしました" : "コードをコピー",
     );
-    button.classList.toggle("sm:opacity-100", copied);
+    button.classList.toggle("text-[#94B8AF]", copied);
+    button.classList.toggle("text-[#A9B2BF]", !copied);
   };
 
-  button.addEventListener("click", async () => {
-    const code =
-      pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
-    if (!navigator.clipboard) {
-      return;
-    }
+  bindClipboardFeedback(
+    button,
+    () => pre.querySelector("code")?.textContent ?? pre.textContent ?? "",
+    setButtonState,
+    "コードをコピーしました",
+  );
 
-    try {
-      await navigator.clipboard.writeText(code);
-      window.clearTimeout(resetTimer);
-      setButtonState(true);
-      resetTimer = window.setTimeout(() => {
-        setButtonState(false);
-      }, 2000);
-    } catch {
-      // Clipboard access can fail in restricted contexts.
-    }
-  });
-
-  wrapper.appendChild(button);
+  header.append(langEl, button);
+  pre.classList.add("my-0!", "rounded-none!", "border-0!");
+  parent.insertBefore(wrapper, pre);
+  wrapper.append(header, pre);
 });
