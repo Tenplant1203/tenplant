@@ -24,10 +24,12 @@ const {
   description,
   type = "website",
   ogImage = "/og/default.png",
-  ogImageAlt = "Tenplant",
-  ogImageWidth = 400,
-  ogImageHeight = 400,
-  twitterCard = "summary",
+  ogImageAlt = type === "article"
+    ? title.replace(/\s*\|\s*Tenplant$/, "")
+    : "Tenplant",
+  ogImageWidth = type === "article" ? 1200 : 400,
+  ogImageHeight = type === "article" ? 630 : 400,
+  twitterCard = type === "article" ? "summary_large_image" : "summary",
   publishedAt,
   updatedAt,
   noindex = false,
