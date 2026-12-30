@@ -147,6 +147,12 @@ img {
   color: transparent;
 }
 
+/* Keep mobile Safari from widening the viewport past 100% without breaking sticky headers. */
+html,
+body {
+  overflow-x: clip;
+}
+
 ::selection {
   background-color: var(--color-selection);
   color: var(--color-heading);
