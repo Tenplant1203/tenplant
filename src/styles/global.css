@@ -324,10 +324,6 @@ body {
   );
 }
 
-.prose p {
-  text-wrap: pretty;
-}
-
 .prose a {
   overflow-wrap: anywhere;
   text-decoration-thickness: 1px;
