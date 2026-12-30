@@ -142,6 +142,11 @@ code {
   text-autospace: no-autospace;
 }
 
+/* Prevent Firefox/Zen from flashing alt text while images are loading. */
+img {
+  color: transparent;
+}
+
 ::selection {
   background-color: var(--color-selection);
   color: var(--color-heading);
@@ -197,7 +202,7 @@ code {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 150ms;
+  animation-duration: 100ms;
 }
 
 :root[data-transition="font-size"]::view-transition-old(root),
@@ -268,27 +273,6 @@ code {
   }
 }
 
-@supports (interpolate-size: allow-keywords) {
-  .toc-details {
-    interpolate-size: allow-keywords;
-  }
-
-  .toc-details::details-content {
-    block-size: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition:
-      block-size 200ms ease-out,
-      opacity 200ms ease-out,
-      content-visibility 200ms allow-discrete;
-  }
-
-  .toc-details[open]::details-content {
-    block-size: auto;
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -306,10 +290,6 @@ code {
 
   .reading-progress {
     display: none;
-  }
-
-  .toc-details::details-content {
-    transition: none;
   }
 }
 
@@ -657,6 +637,45 @@ code {
   display: block;
   max-width: 100%;
   overflow-x: auto;
+}
+
+.prose [data-footnote-ref] {
+  color: var(--color-link);
+  text-decoration: none;
+  padding-inline: 0.1em;
+}
+
+.prose [data-footnote-ref]:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
+.prose .footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.prose .footnotes p {
+  margin-block: 0.35rem;
+}
+
+.prose .data-footnote-backref {
+  font-size: 0;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  margin-left: 0.25rem;
+}
+
+.prose .data-footnote-backref::before {
+  content: "↵";
+  font-size: 0.875rem;
+}
+
+.prose .data-footnote-backref:hover {
+  color: var(--color-link-hover);
 }
 
 @media print {

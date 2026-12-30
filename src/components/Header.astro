@@ -104,9 +104,9 @@ const navLinkClass = (path: string, paddingY: string) => [
             aria-hidden="true"
             class="relative flex size-[20px] items-center justify-center"
           >
-            <span class="absolute h-[2px] w-[16px] -translate-y-[6px] rounded-full bg-current transition-transform duration-200 ease-out group-aria-expanded:translate-y-0 group-aria-expanded:rotate-45 motion-reduce:transition-none"></span>
-            <span class="absolute h-[2px] w-[16px] rounded-full bg-current transition-opacity duration-200 ease-out group-aria-expanded:opacity-0 motion-reduce:transition-none"></span>
-            <span class="absolute h-[2px] w-[16px] translate-y-[6px] rounded-full bg-current transition-transform duration-200 ease-out group-aria-expanded:translate-y-0 group-aria-expanded:-rotate-45 motion-reduce:transition-none"></span>
+            <span class="absolute h-[2px] w-[16px] -translate-y-[6px] rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-expanded:translate-y-0 group-aria-expanded:rotate-45 motion-reduce:transition-none"></span>
+            <span class="absolute h-[2px] w-[16px] rounded-full bg-current transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-expanded:opacity-0 motion-reduce:transition-none"></span>
+            <span class="absolute h-[2px] w-[16px] translate-y-[6px] rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-expanded:translate-y-0 group-aria-expanded:-rotate-45 motion-reduce:transition-none"></span>
           </span>
         </button>
       </div>
@@ -116,12 +116,12 @@ const navLinkClass = (path: string, paddingY: string) => [
       id="mobile-nav"
       data-open="false"
       inert
-      class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none sm:hidden"
+      class="group/nav-panel grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none sm:hidden"
     >
       <div class="overflow-hidden">
         <nav
           aria-label="モバイルナビゲーション"
-          class="border-border mt-[12px] border-t pt-[12px]"
+          class="border-border mt-[12px] -translate-y-1 border-t pt-[12px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open=true]/nav-panel:translate-y-0 motion-reduce:transition-none"
         >
           <ul class="flex flex-col gap-[4px]">
             {navItems.map(({ title, path }) => (

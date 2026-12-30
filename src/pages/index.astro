@@ -4,10 +4,27 @@ import Layout from "../layouts/Layout.astro";
 import { formatIsoDate, formatJaDate, getBlogPosts } from "../lib/blog";
 
 const recentPosts = (await getBlogPosts()).slice(0, 5);
+const favoriteTechs = ["Rust"];
 ---
 
 <Layout title="Tenplant" description="Tenplant">
   <Profile />
+
+  <section
+    aria-labelledby="favorite-techs-heading"
+    class="border-border mx-auto mt-8 max-w-2xl border-t pt-8"
+  >
+    <h2 id="favorite-techs-heading" class="text-heading text-lg font-semibold">
+      Favorite Techs
+    </h2>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {favoriteTechs.map((tech) => (
+        <li class="border-border bg-surface/50 text-heading rounded-full border px-3 py-1 text-sm font-medium">
+          {tech}
+        </li>
+      ))}
+    </ul>
+  </section>
 
   {recentPosts.length > 0 && (
     <section

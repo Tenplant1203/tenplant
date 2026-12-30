@@ -1,3 +1,17 @@
+const tocToggle =
+  document.querySelector<HTMLButtonElement>("[data-toc-toggle]");
+const mobileTocPanel = document.querySelector<HTMLElement>("#mobile-toc-panel");
+
+if (tocToggle && mobileTocPanel) {
+  tocToggle.addEventListener("click", () => {
+    const isOpen = tocToggle.getAttribute("aria-expanded") === "true";
+    const nextOpen = !isOpen;
+    mobileTocPanel.dataset.open = String(nextOpen);
+    mobileTocPanel.inert = !nextOpen;
+    tocToggle.setAttribute("aria-expanded", String(nextOpen));
+  });
+}
+
 const tocNav = document.querySelector<HTMLElement>("[data-toc-sidebar]");
 
 if (tocNav) {
