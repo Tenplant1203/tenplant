@@ -7,81 +7,80 @@ const prevButton =
 const nextButton =
   document.querySelector<HTMLButtonElement>("#dog-lightbox-next");
 
-const dogThumbnails = document.querySelectorAll<HTMLImageElement>(
-  "[data-dog-image] img",
-);
-
-dogThumbnails.forEach((image) => {
-  const showImage = () => {
-    image.classList.add("translate-y-0", "scale-100", "opacity-100");
-  };
-
-  if (image.complete) {
-    requestAnimationFrame(showImage);
-  } else {
-    image.addEventListener("load", showImage, { once: true });
-  }
-});
-
 if (dialog && lightboxImage) {
   const triggers = Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-dog-image]"),
   );
   let currentIndex = -1;
+  let activeRequestId = 0;
 
-  const showImageAt = (index: number) => {
+  const hideLightboxImage = () => {
+    lightboxImage.classList.remove("scale-100", "opacity-100");
+    lightboxImage.classList.add("scale-95", "opacity-0");
+  };
+
+  const revealLightboxImage = () => {
+    lightboxImage.classList.remove("scale-95", "opacity-0");
+    lightboxImage.classList.add("scale-100", "opacity-100");
+  };
+
+  const showImageAt = async (index: number) => {
     if (triggers.length === 0) {
       return;
     }
 
+    const requestId = ++activeRequestId;
     currentIndex = (index + triggers.length) % triggers.length;
     const button = triggers[currentIndex];
     const nextSrc = button.dataset.fullSrc ?? "";
     const nextAlt = button.dataset.alt ?? "";
 
-    lightboxImage.classList.remove("scale-100", "opacity-100");
-    lightboxImage.classList.add("scale-95", "opacity-0");
+    hideLightboxImage();
+
+    const preloader = new Image();
+    preloader.src = nextSrc;
+
+    try {
+      await preloader.decode();
+    } catch {
+      if (!preloader.complete) {
+        return;
+      }
+    }
+
+    if (requestId !== activeRequestId || !dialog.open) {
+      return;
+    }
+
     lightboxImage.src = nextSrc;
     lightboxImage.alt = nextAlt;
-
-    const showLightboxImage = () => {
-      lightboxImage.classList.remove("scale-95", "opacity-0");
-      lightboxImage.classList.add("scale-100", "opacity-100");
-    };
-
-    lightboxImage.addEventListener("load", showLightboxImage, {
-      once: true,
-    });
-
-    if (lightboxImage.complete) {
-      requestAnimationFrame(showLightboxImage);
-    }
+    requestAnimationFrame(revealLightboxImage);
   };
 
   triggers.forEach((button, index) => {
     button.addEventListener("click", () => {
-      showImageAt(index);
       if (!dialog.open) {
         dialog.showModal();
       }
+      void showImageAt(index);
     });
   });
 
   prevButton?.addEventListener("click", () => {
-    showImageAt(currentIndex - 1);
+    void showImageAt(currentIndex - 1);
   });
 
   nextButton?.addEventListener("click", () => {
-    showImageAt(currentIndex + 1);
+    void showImageAt(currentIndex + 1);
   });
 
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      showImageAt(currentIndex - 1);
+      void showImageAt(currentIndex - 1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      showImageAt(currentIndex + 1);
+      void showImageAt(currentIndex + 1);
     }
   });
 
@@ -89,5 +88,12 @@ if (dialog && lightboxImage) {
     if (event.target === dialog) {
       dialog.close();
     }
+  });
+
+  dialog.addEventListener("close", () => {
+    activeRequestId++;
+    hideLightboxImage();
+    lightboxImage.removeAttribute("src");
+    lightboxImage.alt = "";
   });
 }

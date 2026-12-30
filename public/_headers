@@ -1,9 +1,20 @@
 /*
-  Speculation-Rules: "/speculation-rules.json"
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/
+  Speculation-Rules: "/speculation-rules.json"
+
+/blogs/*
+  Speculation-Rules: "/speculation-rules.json"
+
+/dogs/*
+  Speculation-Rules: "/speculation-rules.json"
+
+/lt/*
+  Speculation-Rules: "/speculation-rules.json"
 
 /speculation-rules.json
   Content-Type: application/speculationrules+json; charset=utf-8

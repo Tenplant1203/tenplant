@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 
 import dogImage0934 from "../assets/IMG_0934.webp";
 import dogImage2395 from "../assets/IMG_2395.webp";
@@ -9,7 +9,7 @@ import dogImage8351 from "../assets/IMG_8351.webp";
 import dogImage8671 from "../assets/IMG_8671.webp";
 import Layout from "../layouts/Layout.astro";
 
-const dogImages = [
+const rawDogImages = [
   { src: dogImage0934, alt: "犬の写真" },
   { src: dogImage2395, alt: "犬の写真" },
   { src: dogImage4097, alt: "犬の写真" },
@@ -17,6 +17,19 @@ const dogImages = [
   { src: dogImage8351, alt: "犬の写真" },
   { src: dogImage8671, alt: "犬の写真" },
 ];
+
+const dogImages = await Promise.all(
+  rawDogImages.map(async ({ src, alt }) => {
+    const lightboxImage = await getImage({
+      src,
+      width: 1600,
+      format: "webp",
+      quality: 82,
+      layout: "none",
+    });
+    return { src, alt, fullSrc: lightboxImage.src };
+  }),
+);
 ---
 
 <Layout
@@ -26,11 +39,11 @@ const dogImages = [
   <h1 class="text-heading text-3xl font-bold">Dogs</h1>
 
   <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
-    {dogImages.map(({ src, alt }, index) => (
+    {dogImages.map(({ src, alt, fullSrc }, index) => (
       <button
         type="button"
         data-dog-image
-        data-full-src={src.src}
+        data-full-src={fullSrc}
         data-alt={alt}
         class="bg-surface focus-visible:ring-primary cursor-pointer rounded-xl text-left transition-transform duration-300 ease-out hover:z-10 hover:scale-105 hover:shadow-xl focus-visible:ring-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
       >
@@ -40,8 +53,9 @@ const dogImages = [
           width={384}
           sizes="(min-width: 1024px) 352px, (min-width: 640px) 33vw, 50vw"
           loading="eager"
-          class="aspect-square translate-y-3 scale-95 rounded-xl object-cover opacity-0 transition-all duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:transition-none"
-          style={`transition-delay: ${index * 80}ms`}
+          decoding="sync"
+          fetchpriority={index < 3 ? "high" : undefined}
+          class="aspect-square rounded-xl object-cover"
         />
       </button>
     ))}

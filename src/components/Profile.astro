@@ -1,19 +1,27 @@
 ---
-import { Image } from "astro:assets";
+import path from "node:path";
+import process from "node:process";
+import sharp from "sharp";
 
-import profileImage from "../assets/profile.webp";
+const profileImagePath = path.resolve(process.cwd(), "src/assets/profile.webp");
+const profileBuffer = await sharp(profileImagePath)
+  .resize(320, 320, { fit: "cover" })
+  .webp({ quality: 82 })
+  .toBuffer();
+const profileDataUri = `data:image/webp;base64,${profileBuffer.toString("base64")}`;
 ---
 
 <section
   aria-labelledby="profile-heading"
   class="flex flex-col items-center justify-center py-8 text-center sm:py-12"
 >
-  <Image
-    src={profileImage}
+  <img
+    src={profileDataUri}
     alt="Tenplantのプロフィール画像"
     width={160}
+    height={160}
+    decoding="sync"
     class="mx-auto mb-6 size-40 rounded-full"
-    priority
   />
   <h1 id="profile-heading" class="text-heading text-2xl font-bold">
     Tenplant (Tenji Matsumoto)
