@@ -3,7 +3,6 @@
 
 :root {
   color-scheme: dark;
-  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--yukihi-stone) transparent;
   text-autospace: normal;
